@@ -10,11 +10,11 @@ other devices. Once installed it also opens offline.
 
 ## Controls
 
-- Left and right arrows: move
-- Up arrow: turn
-- Down arrow: drop faster
-- Space: drop
-- P: pause
+- Left and right arrows, or A and D: move
+- Up arrow, W or X: turn clockwise; Z: turn the other way
+- Down arrow or S: drop faster
+- Space or Enter: drop (and start, or play again)
+- P or Escape: pause
 - M: sound on or off
 - Phone: drag to move, tap to turn, flick down to drop
 
