@@ -1,5 +1,5 @@
 // Keeps a copy of the game on the device, so the installed app opens offline.
-const CACHE = "unam-tetris-v1";
+const CACHE = "unam-tetris-v2";
 const FILES = [
   "./", "index.html", "style.css", "tetris.py", "rules.py",
   "manifest.webmanifest", "assets/unam-logo-vertical.png",

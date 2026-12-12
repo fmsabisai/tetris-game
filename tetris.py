@@ -187,6 +187,7 @@ class Game:
         self.last_frame = None
         self.trails = []   # light left behind by a hard drop
         self.toast = None  # [text, age]
+        self.pad = None    # USB controllers, set up once the game exists
         self.reset()
         self.fit()
         document["best"].text = str(self.best)
@@ -403,6 +404,8 @@ class Game:
     def frame(self, now):
         dt = min(100, now - self.last_frame) if self.last_frame else 0
         self.last_frame = now
+        if self.pad:
+            self.pad.poll(now)
         if self.state == "running":
             self.tick(dt)
         self.draw(dt / 1000)
@@ -681,6 +684,105 @@ def on_pointer_up(event):
     touch = None
 
 
+# USB game controllers and joysticks, read through the browser's Gamepad API.
+
+DEAD = 0.5          # how far a stick must lean before it counts
+FIRST_REPEAT = 170  # ms a held left or right waits before it repeats
+REPEAT = 50         # ms between repeats after that
+DROP_REPEAT = 40    # ms between steps while down is held
+
+# Pads with the browser's standard layout: Xbox, PlayStation, most USB pads.
+STANDARD = {0: "cw", 1: "ccw", 2: "ccw", 3: "drop", 4: "ccw", 5: "cw",
+            8: "sound", 9: "start", 12: "drop", 13: "down", 14: "left",
+            15: "right"}
+# Simple USB joysticks report no layout: their buttons turn, Start pauses.
+GENERIC = {0: "cw", 1: "ccw", 2: "cw", 3: "drop", 4: "ccw", 5: "cw",
+           6: "ccw", 7: "cw", 8: "sound", 9: "start"}
+# A hat switch on a generic joystick shows up as axis 9, in eight steps from
+# up, going clockwise. Up on its own drops; up and a side just moves.
+HAT = (("drop",), ("right",), ("right",), ("down", "right"), ("down",),
+       ("down", "left"), ("left",), ("left",))
+
+
+class Pad:
+    """Reads every connected controller once a frame."""
+
+    def __init__(self, game):
+        self.game = game
+        self.held = set()   # what was pressed last frame
+        self.next_at = {}   # when a held direction repeats next
+        self.seen = set()   # controllers connected last frame
+
+    def read(self):
+        held, seen = set(), set()
+        if not hasattr(window.navigator, "getGamepads"):
+            return held, seen
+        for gp in window.navigator.getGamepads():
+            if not gp or not gp.connected:
+                continue
+            seen.add(gp.index)
+            names = STANDARD if gp.mapping == "standard" else GENERIC
+            buttons, axes = gp.buttons, gp.axes
+            for i, name in names.items():
+                if i < len(buttons) and buttons[i].pressed:
+                    held.add(name)
+            # The stick counts in whichever direction it leans most.
+            x = axes[0] if len(axes) > 0 else 0
+            y = axes[1] if len(axes) > 1 else 0
+            if max(abs(x), abs(y)) > DEAD:
+                if abs(x) >= abs(y):
+                    held.add("left" if x < 0 else "right")
+                else:
+                    held.add("drop" if y < 0 else "down")
+            if gp.mapping != "standard" and len(axes) > 9 and -1.1 < axes[9] < 1.1:
+                held.update(HAT[round((axes[9] + 1) * 3.5) % 8])
+        return held, seen
+
+    def poll(self, now):
+        held, seen = self.read()
+        if seen != self.seen:
+            if seen - self.seen:
+                self.game.show_toast("Controller ready")
+            elif not seen:
+                self.game.pause()  # unplugged mid-game
+            document.body.classList.toggle("has-pad", bool(seen))
+            self.seen = seen
+        new = held - self.held
+        self.held = held
+        game = self.game
+        if "sound" in new:
+            game.sound.toggle()
+        if game.state != "running":
+            # On the panel, Start or any turn or drop button plays or resumes.
+            # After a game ends, wait until the panel is up.
+            if new & {"start", "cw", "ccw", "drop"} and (
+                    game.state != "over" or not document["panel"].hidden):
+                game.action()
+            return
+        if "start" in new:
+            game.action()  # pause
+            return
+        if game.clearing:
+            return
+        if "cw" in new:
+            game.turn(1)
+        if "ccw" in new:
+            game.turn(-1)
+        for name, dx in (("left", -1), ("right", 1)):
+            if name in new:
+                game.left_right(dx)
+                self.next_at[name] = now + FIRST_REPEAT
+            elif name in held and now >= self.next_at.get(name, 0):
+                game.left_right(dx)
+                self.next_at[name] = now + REPEAT
+        if "down" in held and ("down" in new or now >= self.next_at.get("down", 0)):
+            game.soft_drop()
+            self.next_at["down"] = now + DROP_REPEAT
+        if "drop" in new:
+            game.hard_drop()
+
+
+game.pad = Pad(game)
 document.bind("keydown", on_key)
 document["play"].bind("click", game.action)
 document["sound"].bind("click", on_button(game.sound.toggle))

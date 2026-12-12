@@ -18,6 +18,24 @@ other devices. Once installed it also opens offline.
 - M: sound on or off
 - Phone: drag to move, tap to turn, flick down to drop
 
+### USB game controllers and joysticks
+
+Plug in a controller and press any button: the game says "Controller ready".
+
+- Stick or D-pad left and right: move (hold to keep sliding)
+- Stick or D-pad down: drop faster
+- Stick or D-pad up: drop
+- A / Cross, RB: turn clockwise
+- B / Circle, X / Square, LB: turn the other way
+- Y / Triangle: drop
+- Start: start, pause, resume
+- Back / Select: sound on or off
+
+Xbox, PlayStation and most modern USB pads use the layout above. A simpler USB
+joystick steers with its stick or hat switch and turns with its buttons. Unplugging
+the controller pauses the game. Browsers only start sending a controller's input
+after one of its buttons is pressed while the page is open.
+
 ## Run it on your computer
 
 ```

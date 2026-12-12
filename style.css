@@ -80,6 +80,9 @@ header {
 .help { font-size: 14px; color: #55575a; }
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .keys { display: none; } }
+.pad { display: none; }
+.has-pad .pad { display: inline; }
+.has-pad .keys, .has-pad .touch { display: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 @media (max-width: 480px) {
