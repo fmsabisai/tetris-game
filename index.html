@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>UNAM Tetris</title>
+  <meta name="claude:search" content="A Tetris falling-block puzzle game in University of Namibia colours, written in Python and run in the browser. Players move, turn and drop pieces to clear lines, with a next-piece preview, levels, sound and spark effects. White page, red and gold rounded blocks, UNAM logo at the top. Works with keyboard or touch.">
+  <meta name="description" content="Tetris in University of Namibia colours, written in Python.">
+  <!-- Lets it be installed: Add to Home Screen on iPad and iPhone, Install on others. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="UNAM Tetris">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23e11b22'%3E%3Crect x='11' y='11' width='9' height='9' rx='2'/%3E%3Crect x='1' y='21' width='9' height='9' rx='2'/%3E%3Crect x='11' y='21' width='9' height='9' rx='2'/%3E%3Crect x='21' y='21' width='9' height='9' rx='2'/%3E%3C/g%3E%3Crect x='22' y='2' width='8' height='8' rx='2' fill='%23fec017'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/brython@3.15.1/brython.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/brython@3.15.1/brython_stdlib.js"></script>
+</head>
+<body>
+  <header>
+    <div class="score"><span id="score" aria-label="Score">0</span></div>
+    <img class="logo" src="assets/unam-logo-vertical.png" width="354" height="388"
+         alt="UNAM, University of Namibia">
+    <div class="side">
+      <span class="best">Best <b id="best">0</b></span>
+      <button id="pause" class="round" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1.2"/>
+          <rect x="14" y="5" width="4" height="14" rx="1.2"/>
+        </svg>
+      </button>
+      <button id="sound" class="round" type="button" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>
+          <path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>
+          <path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="field">
+    <div id="panel">
+      <p id="tagline">Open your mind</p>
+      <h1 id="title">Tetris</h1>
+      <p id="detail">Stack the light. Clear the lines.</p>
+      <button id="play" type="button">Play</button>
+      <p class="help">
+        <span class="keys">Arrows to move and turn, space to drop, P to pause, M for sound</span>
+        <span class="touch">Drag to move, tap to turn, flick down to drop</span>
+      </p>
+    </div>
+  </main>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <script type="text/python" src="tetris.py"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
