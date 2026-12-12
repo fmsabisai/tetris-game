@@ -5,6 +5,10 @@ A Tetris-style falling-block game in University of Namibia colours, written in P
 
 **Play:** https://fmsabisai.github.io/tetris-game/
 
+Or scan this with your phone camera:
+
+<a href="https://fmsabisai.github.io/tetris-game/"><img src="assets/unam-tetris-qr.png" width="320" alt="QR code that opens UNAM Tetris at fmsabisai.github.io/tetris-game"></a>
+
 It can be installed as an app: Add to Home Screen on iPhone and iPad, Install on
 other devices. Once installed it also opens offline.
 
@@ -51,6 +55,6 @@ connection the first time, because Brython loads from a CDN.
 - `rules.py`: the rules of the game, kept apart from the drawing
 - `index.html`, `style.css`: the page around it
 - `manifest.webmanifest`, `sw.js`: let it be installed and run offline
-- `assets/`: the official UNAM logo and the app icons
+- `assets/`: the official UNAM logo, the app icons and the QR code card
 
 The UNAM name and logo belong to the University of Namibia.
